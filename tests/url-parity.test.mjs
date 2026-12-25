@@ -26,7 +26,11 @@ import {
 
 const fixturePath = path.join(root, 'tests/fixtures/jekyll-sitemap.xml');
 
+// Intentionally retired asset; retain the frozen sitemap for historical parity.
+const RETIRED_RESUME_PATH = '/assets/files/Arshad Mehmood - Software Developer Resume.pdf';
+
 const EXCLUDED_PATHS = new Set([
+  RETIRED_RESUME_PATH,
   '/MIGRATION_PLAN/',
   '/POST_GENERATOR_README/',
   '/today-i-learned/readme/',
@@ -141,4 +145,13 @@ test('case-only aliases are redirect HTML when the filesystem can store them', a
     const landing = await readDist(to);
     assert.equal(isRedirectHtml(landing), false, `${to} should be real HTML`);
   }
+});
+
+
+test('retired resume PDF is absent and the resume page remains available', async () => {
+  await assert.rejects(fs.stat(distPathFor(RETIRED_RESUME_PATH)), { code: 'ENOENT' });
+  const html = await readDist('/resume/');
+  assert.equal(isRedirectHtml(html), false);
+  assert.ok(!html.includes(encodeURI(RETIRED_RESUME_PATH)));
+  assert.ok(!html.includes(RETIRED_RESUME_PATH));
 });
